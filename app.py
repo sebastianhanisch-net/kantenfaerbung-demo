@@ -114,7 +114,8 @@ with st.expander("So funktioniert die Kantenfärbung", expanded=True):
    Knoten zwei Kanten derselben Farbe.
 2. **Greedy (First-Fit):** Stunde für Stunde ins kleinste Fenster, das bei Lehrkraft und Klasse frei ist. Je nach Reihenfolge braucht
    das mehr als Δ Fenster, höchstens aber 2Δ − 1.
-3. **DSATUR** (Brélaz 1979): als Nächstes die Stunde, an deren Lehrkraft und Klasse schon die meisten verschiedenen Fenster belegt sind.
+3. **DSATUR** (Variante nach Brélaz 1979): als Nächstes die Stunde, an deren Lehrkraft und Klasse schon die meisten verschiedenen Fenster belegt sind.
+   Bei Gleichstand zählt hier der Grad im ganzen Kantengraphen, dann der Zufall (die übliche Regel zählt nur die noch ungefärbten Nachbarn).
    Hier läuft es auf dem Kantengraphen (Stunden als Knoten); der ist nicht bipartit, DSATUR ist dort nicht garantiert optimal.
 4. **König mit Kempe-Kette:** Greedy mit genau Δ Fenstern. Findet eine Stunde kein gemeinsames freies Fenster, gibt es ein Fenster a,
    das bei der Lehrkraft frei ist, und ein Fenster b, das bei der Klasse frei ist. Der **Wechselpfad** (Kempe-Kette) beginnt bei der
@@ -322,7 +323,8 @@ st.subheader("🔬 Sperrzeiten bei Lehrkräften: schwer im schlimmsten Fall, lei
 st.markdown(
     f"""
 Mit **Sperrzeiten** (eine Lehrkraft kann in bestimmten Fenstern nicht) gilt der Satz von König nicht mehr. Im schlimmsten Fall ist die Frage
-„gibt es einen Plan?“ dann NP-vollständig (Even, Itai, Shamir 1976): Niemand kennt ein Verfahren, das jede Instanz schnell entscheidet.
+„gibt es einen Plan?“ dann NP-vollständig, schon mit drei Fenstern und Sperren nur bei Lehrkräften (Even, Itai, Shamir 1975, zitiert nach
+[Liang u. a. 2024](https://arxiv.org/abs/2306.04539), Anhang B.5.3): Niemand kennt ein Verfahren, das jede Instanz schnell entscheidet.
 Für die Zufallspläne hier zählt die Demo zuerst zwei Dinge: Hat eine Lehrkraft mehr Stunden als freie Fenster? Kann eine Klasse ihre Stunden
 auf verschiedene Fenster legen, in denen ihre Lehrkräfte frei sind? Nur wenn keins von beiden den Plan ausschließt, rechnet HiGHS (Zeitgrenze {komma(C.ZEITLIMIT_HIGHS, 0)} s).
 """
@@ -409,8 +411,8 @@ Lehrkräften, Klassensperren sind nicht gemessen.
 stehen auf je 20 Plänen; Unterschiede unter 3 von 20 gelten als Rauschen. „Minimum“ steht nur da, wo HiGHS die Optimalität bewiesen hat. Die
 CP-SAT-Zahlen hängen an der Zeitgrenze und der Version von OR-Tools; sie sind eingefroren, CP-SAT läuft in der App nicht.
 
-**Bekannte Probleme und Unsicherheiten.** Literaturangaben stützen sich auf Übersichten und Suchtreffer, nicht auf die Originale (vor einer
-Veröffentlichung am Original zu prüfen). Die Rechenzeit in der Cloud ist nicht gemessen; bei Zeitgrenze sagt die App „bester
+**Bekannte Probleme und Unsicherheiten.** König (1916), Even, Itai und Shamir sowie Brélaz wurden nicht selbst gelesen; ihre Aussagen sind nach den
+Arbeiten im 📐-Expander zitiert. Die Rechenzeit in der Cloud ist nicht gemessen; bei Zeitgrenze sagt die App „bester
 gefundener Wert“ statt „Minimum“. Die Ansicht ist nur mit AppTest geprüft; die Sichtprüfung im Browser steht aus.
 """
     )
@@ -467,9 +469,10 @@ ist $P = \Delta$ auch hinreichend, weil der Graph bipartit ist (König 1916; der
         r"""
 die verschobenen Stunden sind $\sum_{t,c} m_{tc}$ minus dieser Wert. Die App löst das Modell mit HiGHS (ein Faden, `mip_rel_gap = 0`).
 
-**Literatur** (Lesestufe: Übersicht oder Suchtreffer, nicht das Original): D. König (1916), Kantenfärbung bipartiter Multigraphen mit Δ Farben;
-S. Even, A. Itai, A. Shamir, *On the complexity of timetable and multicommodity flow problems*, SIAM J. Comput. 5(4), 1976 (NP-Vollständigkeit
-mit Verfügbarkeiten); D. Brélaz (1979), DSATUR.
+**Literatur:** D. König (1916), Kantenfärbungssatz für bipartite Graphen, nach [A. Schrijver, *A Course in Combinatorial Optimization*](https://homepages.cwi.nl/~lex/files/dict.pdf),
+Satz 7.4; S. Even, A. Itai, A. Shamir (1976), Stundenplanproblem und NP-Vollständigkeit mit Verfügbarkeiten, nach
+[A. Schaerf, *A survey of automated timetabling*](https://ir.cwi.nl/pub/4935/4935D.pdf), Abschnitt 2; D. Brélaz (1979), DSATUR, nach
+[R. Lewis, *Graph colouring: a visual tour*](https://arxiv.org/abs/2602.18246), Definition 4.
 """
     )
 

@@ -1,5 +1,7 @@
-"""DSATUR (Brélaz 1979) auf dem Kantengraphen: als Nächstes die Stunde, an deren Lehrkraft und Klasse schon die meisten verschiedenen
-Fenster belegt sind (Sättigung); Gleichstand: mehr Nachbarstunden (Grad im Kantengraphen), dann Zufall. Sie bekommt das kleinste freie Fenster.
+"""DSATUR-Variante (nach Brélaz 1979) auf dem Kantengraphen: als Nächstes die Stunde, an deren Lehrkraft und Klasse schon die meisten verschiedenen
+Fenster belegt sind (Sättigung); Gleichstand: größerer Grad im ganzen Kantengraphen (Stunden desselben Paares zählen doppelt), dann Zufall. Sie
+bekommt das kleinste freie Fenster. Die übliche Regel bricht Gleichstände nach dem Grad nur unter den ungefärbten Knoten (Lewis, arXiv 2602.18246,
+Definition 4); deshalb „Variante“.
 
 Der Kantengraph (Stunden sind Knoten, zwei Stunden sind benachbart, wenn sie Lehrkraft oder Klasse teilen) ist nicht bipartit:
 DSATUR ist dort nicht garantiert optimal.

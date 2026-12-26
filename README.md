@@ -23,7 +23,8 @@ Wechselpfade werden, was ein Ausfall kostet und dass Sperrzeiten in den gemessen
 
 * **Graph:** Knoten = Lehrkräfte und Klassen; eine Kante je Unterrichtsstunde (ein Paar mit 3 Stunden = 3 parallele Kanten). Ein Plan mit P Zeitfenstern ist eine
   Färbung der Kanten mit P Farben, an keinem Knoten zwei Kanten derselben Farbe. **Δ** = größte Stundenzahl einer Lehrkraft oder Klasse; weniger als Δ Fenster
-  geht nie (Zählung), Δ reichen immer (König 1916; nur bipartit, Multigraph erlaubt, ohne Sperren, Räume, Doppelstunden, Tagesgrenzen).
+  geht nie (Zählung), Δ reichen immer (König 1916, nach Schrijver, Satz 7.4; mit mehreren Stunden je Paar nach Schaerf, Abschnitt 2.1; nur bipartit,
+  ohne Sperren, Räume, Doppelstunden, Tagesgrenzen).
 * **Erzeuger** (`kfb_instanzen.py`, Zufallsgenerator SplitMix64 aus `kfb_rng.py`): **voll** (n Lehrkräfte, n Klassen, H zufällige Zuordnungen: jede Lehrkraft und
   jede Klasse genau H Stunden), **Auslastung a** (aus dem vollen Plan bleibt jede Stunde mit Wahrscheinlichkeit a), **fach** (jede Klasse H Stunden in min(8, H)
   Fächern, jedes Fach bei einer zufälligen Lehrkraft; Δ kommt dann von wenigen stark belasteten Lehrkräften).
@@ -35,7 +36,7 @@ Wechselpfade werden, was ein Ausfall kostet und dass Sperrzeiten in den gemessen
 | Verfahren | Regel | Wo |
 |---|---|---|
 | Greedy (First-Fit) | jede Stunde ins kleinste Fenster, das bei Lehrkraft und Klasse frei ist; Reihenfolge zufällig oder Klasse für Klasse | `kfb_greedy.py` |
-| DSATUR (Brélaz 1979) | auf dem Kantengraphen: zuerst die Stunde mit den meisten schon belegten verschiedenen Fenstern an ihren Enden, dann Grad, dann Zufall | `kfb_dsatur.py` |
+| DSATUR-Variante (nach Brélaz 1979) | auf dem Kantengraphen: zuerst die Stunde mit den meisten schon belegten verschiedenen Fenstern an ihren Enden, dann Grad im ganzen Kantengraphen (üblich: nur unter den ungefärbten), dann Zufall | `kfb_dsatur.py` |
 | König mit Kempe-Kette | Greedy mit genau Δ Fenstern; ohne gemeinsames freies Fenster Wechselpfad a/b ab der Klasse tauschen | `kfb_kempe.py` |
 | Ausfall per Kempe-Kette | freies Fenster b der Lehrkraft, nötigenfalls Wechselpfad b/a ab der Klasse; „erste“ = kleinstes b, „beste“ = jedes b probiert | `kfb_ausfall.py` |
 | Zählung bei Sperren | Lehrkraft mit mehr Stunden als freien Fenstern; Klasse ohne Zuordnung ihrer Stunden zu freien Fenstern (erweiternde Pfade) | `kfb_zaehlung.py` |
@@ -79,11 +80,19 @@ gemessen.
 ## Ehrliche Grenzen
 
 * Zufallspläne bis n = 32, H = 24, keine echten Schulpläne und keine schlimmsten Fälle. „Sperrzeiten machten nur unlösbar, was eine Zählung zeigt“ gilt für diese
-  Zufallspläne; im schlimmsten Fall ist das Problem NP-vollständig (Even, Itai, Shamir 1976).
+  Zufallspläne; im schlimmsten Fall ist das Problem NP-vollständig, schon mit drei Fenstern und Sperren nur bei Lehrkräften (Even,
+  Itai, Shamir 1975, zitiert nach Liang u. a. 2024, Anhang B.5.3).
 * Nur Sperren bei Lehrkräften; Klassensperren und Räume sind nicht gemessen. Mehrere gleichzeitige Ausfälle sind nicht gemessen.
 * Die Kurven der Auslastung in der App stehen auf je 20 Plänen je Reglerstellung; Unterschiede unter 3 von 20 nennt die App „kein klarer Unterschied“.
 * CP-SAT-Zahlen hängen an Zeitgrenze und OR-Tools-Version; CP-SAT läuft nicht in der App.
-* Literatur nur aus Übersichten und Suchtreffern gelesen (Lesestufe T, K oder S), nicht am Original: vor einer Veröffentlichung prüfen.
+* König (1916), Even, Itai und Shamir sowie Brélaz wurden nicht selbst gelesen; ihre Aussagen sind nach den unter „Literatur“ genannten Arbeiten zitiert.
+
+## Literatur
+
+* A. Schrijver, „[A Course in Combinatorial Optimization](https://homepages.cwi.nl/~lex/files/dict.pdf)“ (Skript, 23.03.2017), Satz 7.4: Kantenfärbungssatz von König (1916).
+* A. Schaerf, „[A survey of automated timetabling](https://ir.cwi.nl/pub/4935/4935D.pdf)“, CWI-Report CS-R9567, 1995, Abschnitt 2: Stundenplanproblem als Kantenfärbung (2.1) und NP-Vollständigkeit mit Verfügbarkeiten (2.2), nach Even, Itai und Shamir (1976).
+* P. P. Liang u. a., „[Multimodal learning without labeled multimodal data](https://arxiv.org/abs/2306.04539)“, ICLR 2024, Anhang B.5.3: das eingeschränkte Stundenplanproblem (drei Fenster) von Even, Itai und Shamir (1975).
+* R. Lewis, „[Graph colouring: a visual tour](https://arxiv.org/abs/2602.18246)“, 2026, Definition 4: die DSATUR-Auswahlregel von Brélaz (1979).
 
 ## Verifikation
 
@@ -141,8 +150,6 @@ source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
-
-In der Streamlit-Cloud ist Python 3.14 vorgesehen (noch nicht deployt).
 
 ## Tests ausführen
 
